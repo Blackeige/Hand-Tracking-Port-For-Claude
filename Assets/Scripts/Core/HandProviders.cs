@@ -6,6 +6,7 @@ public sealed class SimulatedHandProvider : IHandTrackingProvider
     bool _running;
     public string ProviderName => "Simulation";
     public bool IsAvailable => true;
+    public float EstimatedLatencyMs => 0f;
     public void StartTracking() { _running = true; }
     public void StopTracking() { _running = false; }
 
@@ -39,6 +40,7 @@ public sealed class TouchHandProvider : IHandTrackingProvider
 
     public string ProviderName => "Touch";
     public bool IsAvailable => true;
+    public float EstimatedLatencyMs => 0f;
     public void StartTracking() { _running = true; }
     public void StopTracking() { _running = false; }
 

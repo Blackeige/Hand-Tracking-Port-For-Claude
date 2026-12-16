@@ -23,6 +23,8 @@ public interface IHandTrackingProvider
 {
     string ProviderName { get; }
     bool IsAvailable { get; }
+    /// <summary>Capture-to-pose latency in ms; 0 for synthetic providers, -1 if unknown.</summary>
+    float EstimatedLatencyMs { get; }
     void StartTracking();
     void StopTracking();
     /// <summary>Fills 24 local-to-rig bone poses for the hand. Must not allocate.</summary>

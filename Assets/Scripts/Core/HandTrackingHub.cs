@@ -65,6 +65,8 @@ public sealed class HandTrackingHub : MonoBehaviour
 
     public string ActiveProviderName => _active != null ? _active.ProviderName : "none";
     public bool HasCameraProvider => _camera != null;
+    public float ActiveLatencyMs => _active != null ? _active.EstimatedLatencyMs : -1f;
+    public int TrackedHandCount => (IsHandUsable(Handedness.Left) ? 1 : 0) + (IsHandUsable(Handedness.Right) ? 1 : 0);
     public HandGesture GetGesture(Handedness h) => _hands[h == Handedness.Right ? 1 : 0].gesture;
     public HandTrackingState GetState(Handedness h) => _hands[h == Handedness.Right ? 1 : 0].state;
     /// <summary>True while the hand is tracked or was seen less than lostTimeout seconds ago.</summary>

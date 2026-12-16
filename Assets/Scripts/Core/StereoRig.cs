@@ -24,7 +24,7 @@ public sealed class StereoRig : MonoBehaviour, IVRRenderer, IHeadTrackingProvide
     [SerializeField, Range(-0.1f, 0.6f)] float lensK2 = 0.24f;
     [SerializeField, Range(-0.3f, 0.3f)] float viewSeparation = 0f;   // shifts both views toward (-) / away from (+) the centre
     [SerializeField, Range(0.5f, 1.5f)] float distortionZoom = 1.0f;
-    [SerializeField, Range(0.25f, 1f)] float leftScale = 0.75f, rightScale = 0.75f;
+    [SerializeField, Range(0.1f, 1f)] float leftScale = 0.75f, rightScale = 0.75f;
     [SerializeField] int msaa = 1;
 
     [Header("Head tracking")]
@@ -53,13 +53,15 @@ public sealed class StereoRig : MonoBehaviour, IVRRenderer, IHeadTrackingProvide
     public float GyroSensitivity { get => gyroSensitivity; set => gyroSensitivity = Mathf.Clamp(value, 0.25f, 3f); }
     public int GyroRollOffsetDeg { get => gyroRollOffsetDeg; set => gyroRollOffsetDeg = value; }
     public int Msaa { get => msaa; set { msaa = value; _dirty = true; } }
+    public float LeftScale => leftScale;
+    public float RightScale => rightScale;
     public Vector2Int LeftEyeResolution => _rtL != null ? new Vector2Int(_rtL.width, _rtL.height) : Vector2Int.zero;
     public Vector2Int RightEyeResolution => _rtR != null ? new Vector2Int(_rtR.width, _rtR.height) : Vector2Int.zero;
 
     /// <summary>Independent render scale per eye (relative to the on-screen eye viewport).</summary>
     public void SetEyeScales(float left, float right)
     {
-        leftScale = Mathf.Clamp(left, 0.25f, 1f); rightScale = Mathf.Clamp(right, 0.25f, 1f); _dirty = true;
+        leftScale = Mathf.Clamp(left, 0.1f, 1f); rightScale = Mathf.Clamp(right, 0.1f, 1f); _dirty = true;
     }
 
     public void Recenter()
