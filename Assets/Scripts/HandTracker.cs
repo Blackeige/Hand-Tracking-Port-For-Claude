@@ -5,9 +5,9 @@ using UnityEngine;
 
 public class HandTracker : MonoBehaviour {
 
-    public OVRSkeleton.BoneId boneId;
+    public HandBoneId boneId;
     [SerializeField]
-    private OVRSkeleton skeleton;
+    private HandSkeletonRig skeleton;
 
     private LineDrawer line;
     private Transform refTransform;
@@ -17,7 +17,7 @@ public class HandTracker : MonoBehaviour {
     }
     
     private void SetParent() {
-        transform.parent = skeleton.Bones[(int) boneId].Transform;
+        transform.parent = skeleton.GetBone(boneId);
         transform.localPosition = Vector3.zero;
         transform.rotation = Quaternion.identity;
     }

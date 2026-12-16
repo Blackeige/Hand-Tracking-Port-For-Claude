@@ -1,52 +1,38 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.XR;
 
+/// <summary>
+/// Original behaviour kept: Hands mode when hand input is available, Controllers mode otherwise.
+/// OVRInput.GetActiveController is replaced by HandTrackingHub (any provider: camera, touch,
+/// simulation). Controllers mode is entered only when no hand provider is usable, so the
+/// original controller-animation path stays reachable (e.g. for a future gamepad provider).
+/// </summary>
 public class InputDeviceSwitcher : MonoBehaviour {
-    
-    private OVRInput.Controller currentInputDevice;
 
-    [SerializeField] 
+    [SerializeField]
     private PhysicsHand rightPhysicsHand, leftPhysicsHand;
-    
-    private void Start() {
-        currentInputDevice = OVRInput.GetActiveController();
-        InputDevices.deviceConnected += OnConnectInputDevice;
-    }
+
+    private bool _handsMode;
+    private bool _initialised;
+    private float _lostSince = -1f;
+    private const float SwitchBackDelay = 0.5f; // avoid flicker on short tracking drops
 
     private void Update() {
-        
-        OVRInput.Controller newInputDevice = OVRInput.GetActiveController();
-        
-        if (newInputDevice != currentInputDevice)
-            OnConnectInputDevice(newInputDevice);
-        
-    }
-    
-    private void OnConnectInputDevice(OVRInput.Controller newDevice) {
+        var hub = HandTrackingHub.Instance;
+        if (hub == null) return;
 
-        currentInputDevice = newDevice;
-
-        if (newDevice == OVRInput.Controller.Hands || newDevice == OVRInput.Controller.LHand ||
-            newDevice == OVRInput.Controller.RHand) {
-            rightPhysicsHand.SetInputMode(InputMode.Hands);
-            leftPhysicsHand.SetInputMode(InputMode.Hands);
+        bool usable = hub.IsHandUsable(Handedness.Left) || hub.IsHandUsable(Handedness.Right);
+        if (!usable) {
+            if (_lostSince < 0f) _lostSince = Time.unscaledTime;
+            if (_initialised && Time.unscaledTime - _lostSince < SwitchBackDelay) return;
+        } else {
+            _lostSince = -1f;
         }
-        else {
-            rightPhysicsHand.SetInputMode(InputMode.Controllers);
-            leftPhysicsHand.SetInputMode(InputMode.Controllers);
-        }
-        
-    }
 
-    private void OnConnectInputDevice(InputDevice newDevice) {
-        
+        if (_initialised && usable == _handsMode) return;
+        _initialised = true;
+        _handsMode = usable;
+        InputMode mode = usable ? InputMode.Hands : InputMode.Controllers;
+        rightPhysicsHand.SetInputMode(mode);
+        leftPhysicsHand.SetInputMode(mode);
     }
-//
-//    private IEnumerator ListenForNewDevice() {
-//        
-//    }
-    
 }

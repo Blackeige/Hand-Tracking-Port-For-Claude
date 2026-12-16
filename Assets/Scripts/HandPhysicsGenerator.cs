@@ -8,12 +8,12 @@ using UnityEngine;
 
 public class HandPhysicsGenerator : MonoBehaviour {
     [SerializeField] 
-    private OVRSkeleton skeleton;
+    private HandSkeletonRig skeleton;
 
     public void Generate() {
         DeleteChildren();
-        foreach (OVRBone bone in skeleton.Bones) {
-            GameObject handTracker = new GameObject($"ht:{bone}");
+        for (int i = 0; i < (int) HandBoneId.Hand_End; i++) {
+            GameObject handTracker = new GameObject($"ht:{(HandBoneId) i}");
             handTracker.transform.parent = transform;
         }
     }

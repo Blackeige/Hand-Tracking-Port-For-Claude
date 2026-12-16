@@ -10,14 +10,14 @@ using UnityEngine;
 
 public class HandCapsules : MonoBehaviour {
 
-    [SerializeField] private OVRSkeleton handSkeleton;
+    [SerializeField] private HandSkeletonRig handSkeleton; // hardware-independent skeleton
     [SerializeField] private ControllerInputSkeleton controllerSkeleton;
     [SerializeField] private PhysicMaterial physicsMaterial;
     [SerializeField] private List<BoneCapsule> capsules;
 
     public void AlignToHandInputs() {
         foreach (BoneCapsule capsule in capsules) {
-            Transform bone = handSkeleton.Bones[(int) capsule.boneId].Transform;
+            Transform bone = handSkeleton.GetBone(capsule.boneId);
             Vector3 posOffset = capsule.posHandOffset;
             capsule.pa.MovePosition(bone.position - posOffset);
             capsule.pa.MoveRotation(bone.rotation);
@@ -37,7 +37,7 @@ public class HandCapsules : MonoBehaviour {
 
     public void GetReferences() {
 
-        List<OVRSkeleton.BoneId> boneIdList = new List<OVRSkeleton.BoneId>();
+        List<HandBoneId> boneIdList = new List<HandBoneId>();
 
         foreach (BoneCapsule capsule in capsules) {
             boneIdList.Add(capsule.boneId);
@@ -121,7 +121,7 @@ public class HandCapsules : MonoBehaviour {
 [Serializable]
 public class BoneCapsule {
 //    public GameObject rootGo;
-    public OVRSkeleton.BoneId boneId;
+    public HandBoneId boneId;
     public Rigidbody pa; //kinematic physics anchor 'pa'
     public Rigidbody pb; //simulated physics body 'pd'
     public CapsuleCollider col;

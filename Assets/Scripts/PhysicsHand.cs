@@ -74,80 +74,28 @@ public class PhysicsHand : MonoBehaviour {
         thumb.Map();
     }
 
+    private static readonly int OpenThumb = Animator.StringToHash("open_thumb");
+    private static readonly int OpenIndex = Animator.StringToHash("open_index");
+    private static readonly int OpenFingers = Animator.StringToHash("open_fingers");
+
+    // Controller-style finger animation. The original read the Oculus controller buttons and
+    // triggers here; the same normalised 0..1 "open" values now come from the
+    // hardware-independent FingerInput.Provider (touch screen by default).
     private void AnimateControllerInputRig() {
 
-        float openThumb = 0, openFingers = 0, openIndex = 0;
-        //SWITCH FROM HARD CODE TO BITMASKS : TODO
-        if (handedness == Handedness.Right) { //check right hand input
-
-            //check thumb
-            if (OVRInput.Get(OVRInput.Button.One) || OVRInput.Get(OVRInput.Button.Two)) {
-                openThumb = 0; //thumb button pressed
-            } else if (OVRInput.Get(OVRInput.Touch.One) || (OVRInput.Get(OVRInput.Touch.Two))) {
-                openThumb = 0.8f; //thumb button touched
-            } else {
-                openThumb = 1f; // thumb buttons are untouched
-            }
-            
-            //check index input
-            float indexInput = OVRInput.Get(OVRInput.Axis1D.SecondaryIndexTrigger);
-            //trigger is not being pressed
-            if (indexInput <= 0 ) {
-                //if touching, close a little
-                if (OVRInput.Get(OVRInput.NearTouch.SecondaryIndexTrigger))
-                    openIndex = 0.8f;
-                else
-                    openIndex = 1f;
-            }
-            else {                 //trigger is being pressed
-                openIndex = indexInput.Remap(0, 1, 0.8f, 0.0f);
-            }
-            
-            //check middle finger ("hand input") input
-            float handInput = OVRInput.Get(OVRInput.Axis1D.SecondaryHandTrigger);
-            openFingers = handInput.Remap(0, 1, 1, 0f);
-
-        }
-        else if (handedness == Handedness.Left) { //check left hand input
-            
-            //check thumb
-            if (OVRInput.Get(OVRInput.Button.Three) || OVRInput.Get(OVRInput.Button.Four)) {
-                openThumb = 0; //thumb button pressed
-            } else if (OVRInput.Get(OVRInput.Touch.Three) || (OVRInput.Get(OVRInput.Touch.Four))) {
-                openThumb = 0.9f; //thumb button touched
-            } else {
-                openThumb = 1f; // thumb buttons are untouched
-            }
-            
-            //check index input
-            float indexInput = OVRInput.Get(OVRInput.Axis1D.PrimaryIndexTrigger);
-            //trigger is not being pressed
-            if (indexInput <= 0 ) {
-                //if touching, close a little
-                if (OVRInput.Get(OVRInput.NearTouch.PrimaryIndexTrigger))
-                    openIndex = 0.9f;
-                else
-                    openIndex = 1f;
-            }
-            else {                 //trigger is being pressed
-                openIndex = indexInput.Remap(0, 1, 0.8f, 0.0f);
-            }
-            
-            //check middle finger ("hand input") input
-            float handInput = OVRInput.Get(OVRInput.Axis1D.PrimaryHandTrigger);
-            openFingers = handInput.Remap(0, 1, 1, 0f);
-            
-        }
-        else {
+        if (handedness == Handedness.None) {
             Debug.LogError($"{transform.name} handedness not set!!!");
+            return;
         }
-        
-        controllerAnim.SetFloat("open_thumb", openThumb);
-        controllerAnim.SetFloat("open_index", openIndex);
-        controllerAnim.SetFloat("open_fingers", openFingers);
-        
-    } 
-    
+
+        FingerInput.Provider.GetFingerOpen(handedness, out float openThumb, out float openIndex, out float openFingers);
+
+        controllerAnim.SetFloat(OpenThumb, openThumb);
+        controllerAnim.SetFloat(OpenIndex, openIndex);
+        controllerAnim.SetFloat(OpenFingers, openFingers);
+
+    }
+
     public void SetInputMode(InputMode newInputMode) {
 
         inputMode = newInputMode;
