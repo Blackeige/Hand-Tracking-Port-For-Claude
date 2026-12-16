@@ -27,7 +27,7 @@ public static class BuildScript
 
         var options = new BuildPlayerOptions
         {
-            scenes = new[] { "Assets/Scenes/Main.unity" },
+            scenes = new[] { "Assets/Scenes/Launcher.unity", "Assets/Scenes/Main.unity" },
             locationPathName = output,
             target = BuildTarget.Android,
             options = BuildOptions.None
@@ -69,6 +69,17 @@ public static class BuildScript
         PlayerSettings.gpuSkinning = true;
         PlayerSettings.MTRendering = true;
         PlayerSettings.Android.useCustomKeystore = false; // debug keystore: fine for sideloading
+
+        // Needed by PerformanceMonitor (FrameTimingManager). Done through the serialized property so the
+        // build does not depend on a specific PlayerSettings API surface.
+        var ps = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+        if (ps != null && ps.Length > 0)
+        {
+            var so = new SerializedObject(ps[0]);
+            var prop = so.FindProperty("enableFrameTimingStats");
+            if (prop != null) { prop.boolValue = true; so.ApplyModifiedProperties(); }
+            else Debug.LogWarning("[BuildScript] enableFrameTimingStats property not found; GPU/CPU frame timings may read n/a");
+        }
     }
 
     static string GetArg(string name)

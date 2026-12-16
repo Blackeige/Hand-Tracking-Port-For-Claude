@@ -127,8 +127,12 @@ public sealed class StereoRig : MonoBehaviour, IVRRenderer, IHeadTrackingProvide
         rt.Release(); Destroy(rt); rt = null;
     }
 
+    float _lastRecenter;
+
     void Update()
     {
+        if (Input.touchCount == 3 && Time.unscaledTime - _lastRecenter > 1.5f && Input.GetTouch(2).phase == TouchPhase.Began)
+        { Recenter(); _lastRecenter = Time.unscaledTime; }
         UpdateHead();
         if (_dirty || Screen.width != _lastW || Screen.height != _lastH) Apply();
         PlaceEyes();

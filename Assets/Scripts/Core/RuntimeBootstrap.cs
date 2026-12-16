@@ -15,6 +15,8 @@ public static class RuntimeBootstrap
         if (Object.FindObjectOfType<StereoRig>() == null) return; // launcher or other scene
         if (Object.FindObjectOfType<HandTrackingHub>() == null)
             new GameObject("HandTrackingHub").AddComponent<HandTrackingHub>();
+        if (Object.FindObjectOfType<HandDebugDraw>() == null)
+            new GameObject("HandDebugDraw").AddComponent<HandDebugDraw>();
         GameSettingsApplier.ApplyToScene(ConfigStore.Current);
         // HandCapsules creates its rigidbodies in Awake/Start: re-apply once everything exists.
         new GameObject("SettingsReapply").AddComponent<DeferredSettingsApply>();

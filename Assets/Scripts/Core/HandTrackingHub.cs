@@ -63,6 +63,7 @@ public sealed class HandTrackingHub : MonoBehaviour
         }
     }
 
+    public bool DebugLog;
     public string ActiveProviderName => _active != null ? _active.ProviderName : "none";
     public bool HasCameraProvider => _camera != null;
     public float ActiveLatencyMs => _active != null ? _active.EstimatedLatencyMs : -1f;
@@ -121,6 +122,7 @@ public sealed class HandTrackingHub : MonoBehaviour
         if (_active != null) _active.StopTracking();
         _active = want;
         _active.StartTracking();
+        if (DebugLog) Debug.Log("[Hands] active provider: " + _active.ProviderName);
     }
 
     void Update()

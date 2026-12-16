@@ -118,6 +118,14 @@ public static class GameSettingsApplier
             hub.Configure(mode, t.smoothing, t.smoothingMinCutoff, t.smoothingBeta, t.pollHz, t.lostTimeout, t.minConfidence);
         }
 
+        // --- debug / monitoring ---
+        HandDebugDraw.ShowSkeleton = t.showSkeleton;
+        HandDebugDraw.ShowLandmarks = t.showLandmarks;
+        if (hub != null) hub.DebugLog = t.debug;
+        PerformanceMonitor.OverlayVisible = c.advanced.showMonitor;
+        PerformanceMonitor.IntervalSeconds = c.advanced.monitorIntervalMs / 1000f;
+        if (c.advanced.showMonitor) PerformanceMonitor.Ensure();
+
         // --- bodies that already exist keep the old per-body solver values: update them explicitly ---
         foreach (var rb in Object.FindObjectsOfType<Rigidbody>())
         {
