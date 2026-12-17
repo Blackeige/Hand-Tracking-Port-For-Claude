@@ -69,7 +69,7 @@ public sealed class UiKit
         var handle = NewRect("Handle", handleArea); handle.anchorMin = Vector2.zero; handle.anchorMax = new Vector2(0, 1); handle.sizeDelta = new Vector2(60, 0);
         var hImg = Img(handle, Color.white);
         var s = root.gameObject.AddComponent<Slider>();
-        s.fillRect = fill; s.handleRect = handle; s.targetGraphic = hImg; s.direction = Slider.Direction.LeftToRight;
+        s.fillRect = fill; s.handleRect = handle; s.targetGraphic = hImg; s.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
         s.minValue = min; s.maxValue = max; s.wholeNumbers = whole; s.SetValueWithoutNotify(value);
         return s;
     }
