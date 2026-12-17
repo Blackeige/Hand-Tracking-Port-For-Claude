@@ -9,6 +9,7 @@ using UnityEngine.Rendering;
 /// </summary>
 public static class GameSettingsApplier
 {
+    static MediaPipeHandProvider _mp;
     public static float LastFrameScale { get; private set; } = 1f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -114,6 +115,11 @@ public static class GameSettingsApplier
         var hub = HandTrackingHub.Instance;
         if (hub != null)
         {
+            if (t.enabled && TrackingBackends.MediaPipeAvailable)
+            {
+                if (_mp == null) { _mp = new MediaPipeHandProvider(); hub.RegisterCameraProvider(_mp); }
+                _mp.Configure(t);
+            }
             var mode = t.enabled ? (HandTrackingHub.SourceMode)t.source : HandTrackingHub.SourceMode.Touch;
             hub.Configure(mode, t.smoothing, t.smoothingMinCutoff, t.smoothingBeta, t.pollHz, t.lostTimeout, t.minConfidence);
         }

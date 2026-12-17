@@ -63,7 +63,8 @@ public class TrackingConfig
     public float smoothingBeta = 0.4f;
     public float lostTimeout = 0.4f;
     public float maxDistanceM = 0.9f;          // detection distance (depth clamp)
-    public int modelComplexity = 0;            // 0 lite, 1 full
+    public int modelComplexity = 0;            // 0 fast (input reduced to 320 px wide), 1 precise (full capture resolution)
+    public float cameraFovOverrideDeg = 0f;    // 0 = read from the camera; otherwise horizontal FOV used for depth (calibration)
     public int delegateType = 1;               // 0 CPU, 1 GPU
     public int maxHands = 2;
     public bool showLandmarks = false;
@@ -186,6 +187,7 @@ public class AppConfig
         t.lostTimeout = Cf(t.lostTimeout, 0f, 3f, "tracking.lostTimeout", log);
         t.maxDistanceM = Cf(t.maxDistanceM, 0.2f, 1.5f, "tracking.maxDistanceM", log);
         t.modelComplexity = Ci(t.modelComplexity, 0, 1, "tracking.modelComplexity", log);
+        if (t.cameraFovOverrideDeg != 0f) t.cameraFovOverrideDeg = Cf(t.cameraFovOverrideDeg, 40f, 130f, "tracking.cameraFovOverrideDeg", log);
         t.delegateType = Ci(t.delegateType, 0, 1, "tracking.delegateType", log);
         t.maxHands = Ci(t.maxHands, 1, 2, "tracking.maxHands", log);
 

@@ -316,8 +316,10 @@ public sealed class LauncherUI : MonoBehaviour
         Slider(p, "Lissage — réactivité (bêta)", 0f, 5f, false, () => cfg.tracking.smoothingBeta, v => cfg.tracking.smoothingBeta = v, "F2");
         Slider(p, "Délai de perte du tracking (s)", 0f, 3f, false, () => cfg.tracking.lostTimeout, v => cfg.tracking.lostTimeout = v, "F2");
         Slider(p, "Distance de détection max (m)", 0.2f, 1.5f, false, () => cfg.tracking.maxDistanceM, v => cfg.tracking.maxDistanceM = v, "F2");
-        Choice(p, "Qualité d'inférence MediaPipe", new[] { "Légère (rapide)", "Complète (précise)" }, () => cfg.tracking.modelComplexity, i => cfg.tracking.modelComplexity = i);
+        Choice(p, "Qualité d'inférence MediaPipe", new[] { "Rapide (image d'entrée réduite à 320 px)", "Précise (résolution caméra complète)" }, () => cfg.tracking.modelComplexity, i => cfg.tracking.modelComplexity = i);
         Choice(p, "Calcul d'inférence", new[] { "CPU", "GPU" }, () => cfg.tracking.delegateType, i => cfg.tracking.delegateType = i);
+        Slider(p, "Calibration : champ de vision caméra (° ; 0 = auto)", 0, 130, true, () => cfg.tracking.cameraFovOverrideDeg, v => cfg.tracking.cameraFovOverrideDeg = v < 40f ? 0f : v, "0");
+        Note(p, "Si les mains semblent trop proches/loin de leur distance réelle, ajustez ce champ de vision (la valeur lue sur la caméra n'est qu'approximative).");
         Slider(p, "Nombre de mains max", 1, 2, true, () => cfg.tracking.maxHands, v => cfg.tracking.maxHands = (int)v, "0");
         Toggle(p, "Afficher les points de tracking", () => cfg.tracking.showLandmarks, v => cfg.tracking.showLandmarks = v);
         Toggle(p, "Afficher le squelette", () => cfg.tracking.showSkeleton, v => cfg.tracking.showSkeleton = v);
